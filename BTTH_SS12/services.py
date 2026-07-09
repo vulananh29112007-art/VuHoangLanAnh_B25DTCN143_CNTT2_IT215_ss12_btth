@@ -1,14 +1,13 @@
 from sqlalchemy.orm import Session
-from fastapi import HTTPException, status, Depends
 from models import DocumentModel
-from database import get_db
 from schemas import DocumentCreate
+from fastapi import HTTPException,status
 
 
-def get_documents_service(db: Session = Depends(get_db)):
+def get_documents_service(db: Session):
     return db.query(DocumentModel).all()
 
-def post_document_service(document: DocumentCreate, db: Session = Depends(get_db)):
+def post_document_service(document: DocumentCreate, db: Session):
     new_document = DocumentModel(
         title = document.title,
         subject = document.subject,
@@ -16,6 +15,7 @@ def post_document_service(document: DocumentCreate, db: Session = Depends(get_db
         file_url = document.file_url
     )
 
+    db.add(new_document)
     db.commit()
     db.refresh(new_document)
 
@@ -24,7 +24,7 @@ def post_document_service(document: DocumentCreate, db: Session = Depends(get_db
         "data": new_document
     }
 
-def del_document_service(document_id: int, db: Session = Depends(get_db)):
+def del_document_service(document_id: int, db: Session):
     document = db.query(DocumentModel).filter(DocumentModel.id == document_id).first()
 
     if document is None:
@@ -36,9 +36,6 @@ def del_document_service(document_id: int, db: Session = Depends(get_db)):
     db.delete(document)
     db.commit()
 
-    return{
-        "message": "xoa tai lieu thanh cong",
-        "data": document
-    }
+    return document
     
 
